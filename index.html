@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>AI Career Guidance</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(to right, #1e3c72, #2a5298);
+            text-align: center;
+            color: white;
+        }
+        button:hover {
+    transform: scale(1.05);
+    transition: 0.2s;
+}
+#result {
+    margin-top: 20px;
+    text-align: left;
+}
+h2 {
+    margin-bottom: 20px;
+}
+
+        .container {
+            background: white;
+            color: black;
+            padding: 30px;
+            margin: 50px auto;
+            width: 420px;
+            border-radius: 15px;
+            box-shadow: 0px 10px 25px rgba(0,0,0,0.3);
+        }
+
+        input, button {
+            width: 90%;
+            padding: 12px;
+            margin: 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background: #4CAF50;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+
+        .card {
+            background: #f4f4f4;
+            margin: 10px;
+            padding: 10px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>🚀 AI Career Guidance</h2>
+
+    <input type="text" id="skills" placeholder="Enter your skills">
+    <input type="text" id="interests" placeholder="Enter your interests">
+
+    <button onclick="getCareer()">Get Suggestions</button>
+
+    <hr>
+
+    <input type="file" id="resume">
+    <button onclick="uploadResume()">Upload Resume</button>
+
+    <div id="result"></div>
+</div>
+
+<script>
+function displayResult(data) {
+    let output = "<h3>🔍 Detected Skills:</h3>";
+    
+    data.skills.forEach(skill => {
+        output += `<p>✅ ${skill}</p>`;
+    });
+
+    output += "<h3>🎯 Career Matches:</h3>";
+
+    data.careers.forEach(career => {
+        output += `
+            <div class="card">
+                <b>${career.title}</b><br>
+                Match: ${career.match}%
+            </div>
+        `;
+    });
+
+    document.getElementById("result").innerHTML = output;
+}
+
+async function getCareer() {
+    const skills = document.getElementById("skills").value;
+    const interests = document.getElementById("interests").value;
+
+    document.getElementById("result").innerHTML = "Loading...";
+
+    const response = await fetch("http://127.0.0.1:5000/career", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ skills, interests })
+    });
+
+    const data = await response.json();
+    displayResult(data);
+}
+
+async function uploadResume() {
+    const fileInput = document.getElementById("resume");
+
+    if (fileInput.files.length === 0) {
+        alert("Select a PDF file!");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("resume", fileInput.files[0]);
+
+    document.getElementById("result").innerHTML = "Analyzing Resume...";
+
+    const response = await fetch("http://127.0.0.1:5000/upload", {
+        method: "POST",
+        body: formData
+    });
+
+    const data = await response.json();
+    displayResult(data);
+}
+</script>
+
+</body>
+</html>
